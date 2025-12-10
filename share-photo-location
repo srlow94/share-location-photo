@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Share Location & Photo</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    button { padding: 10px 20px; font-size: 16px; margin-right: 10px; }
+    #preview { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Share Your Location and Photo</h1>
+  <p>This page asks for your consent before using your camera or GPS.</p>
+
+  <button onclick="getLocation()">Share Location</button>
+  <button onclick="capturePhoto()">Take Photo</button>
+
+  <p id="location"></p>
+  <video id="camera" width="300" autoplay></video>
+  <canvas id="snapshot" width="300"></canvas>
+
+  <script>
+    function getLocation() {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          document.getElementById("location").innerText =
+            `Location: ${latitude}, ${longitude}`;
+        },
+        (err) => alert("Location permission denied or unavailable.")
+      );
+    }
+
+    async function capturePhoto() {
+      const video = document.getElementById("camera");
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+
+      setTimeout(() => {
+        const canvas = document.getElementById("snapshot");
+        canvas.getContext("2d").drawImage(video, 0, 0, 300, 225);
+        stream.getTracks().forEach(t => t.stop());
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
